@@ -11,7 +11,10 @@ MORSE_CODE_DICT = {
     '4': '....-', '5': '.....', '6': '-....', '7': '--...',
     '8': '---..', '9': '----.', '.': '.-.-.-', '/': '-..-.',
     '@': '.--.-.', '=': '-...-', '$': '...-..-', '!': '-.-.--',
-    '(': '-.--.', ')': '-.--.-', ',': '--..--'
+    '(': '-.--.', ')': '-.--.-', ',': '--..--',
+    '?': '..--..', "'": '.----.', ':': '---...', ';': '-.-.-.',
+    '-': '-....-', '+': '.-.-.', '"': '.-..-.', '&': '.-...',
+    '_': '..--.-'
 }
 
 REVERSE_MORSE_CODE_DICT = {v: k for k, v in MORSE_CODE_DICT.items()}
@@ -29,7 +32,8 @@ def encode_to_morse(text):
     return ' '.join(morse_code)
 
 def decode_from_morse(morse):
-    words = morse.split('   ')  # Morse words separated by 3 spaces
+    # Morse words are separated by 3 spaces; "/" is another common way to write that gap
+    words = morse.replace('/', '   ').split('   ')
     decoded_words = []
     for word in words:
         letters = word.split()
@@ -39,19 +43,23 @@ def decode_from_morse(morse):
         decoded_words.append(''.join(decoded_letters))
     return ' '.join(decoded_words)
 
-print("Morse Code Translator")
-choice = input("Type 'E' to encode text to Morse or 'D' to decode Morse to text: ").strip().upper()
+def main():
+    print("Morse Code Translator")
+    choice = input("Type 'E' to encode text to Morse or 'D' to decode Morse to text: ").strip().upper()
 
-if choice == 'E':
-    text = input("Enter the text to encode: ")
-    encoded = encode_to_morse(text)
-    print(f"Encoded Morse:\n{encoded}")
+    if choice == 'E':
+        text = input("Enter the text to encode: ")
+        encoded = encode_to_morse(text)
+        print(f"Encoded Morse:\n{encoded}")
 
-elif choice == 'D':
-    print("Note: Separate Morse letters with spaces and words with 3 spaces.")
-    morse = input("Enter the Morse code to decode: ")
-    decoded = decode_from_morse(morse)
-    print(f"Decoded Text:\n{decoded}")
+    elif choice == 'D':
+        print("Note: Separate Morse letters with spaces and words with 3 spaces or a /.")
+        morse = input("Enter the Morse code to decode: ")
+        decoded = decode_from_morse(morse)
+        print(f"Decoded Text:\n{decoded}")
 
-else:
-    print("Invalid choice. Please run the program again and type 'E' or 'D'.")
+    else:
+        print("Invalid choice. Please run the program again and type 'E' or 'D'.")
+
+if __name__ == "__main__":
+    main()

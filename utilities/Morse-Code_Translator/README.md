@@ -18,6 +18,7 @@ This project was built as part of the `python-beginners-projects` repository.
 1. Run the script:
    ```bash
    python morse_translator.py
+   ```
 
 ---
 
@@ -30,6 +31,7 @@ This project was built as part of the `python-beginners-projects` repository.
     Enter the text to encode: HELLO WORLD
     Encoded Morse:
     .... . .-.. .-.. ---   .-- --- .-. .-.. -..
+   ```
 
 ---
 
@@ -37,10 +39,21 @@ This project was built as part of the `python-beginners-projects` repository.
    ```bash
     Morse Code Translator
     Type 'E' to encode text to Morse or 'D' to decode Morse to text: D
-    Note: Separate Morse letters with spaces and words with 3 spaces.
+    Note: Separate Morse letters with spaces and words with 3 spaces or a /.
     Enter the Morse code to decode: .... . .-.. .-.. ---   .-- --- .-. .-.. -..
     Decoded Text:
     HELLO WORLD
+   ```
+
+---
+
+## 🧪 Tests
+
+From this folder:
+
+```bash
+python -m unittest discover -s tests
+```
 
 ---
 
