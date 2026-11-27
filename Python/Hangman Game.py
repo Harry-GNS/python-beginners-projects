@@ -16,7 +16,7 @@ hangman_stages = [
     "   O   \n  /|\\ \n  / \\ "
 ]
 
-start = input("Press S to start the game: ").upper()
+start = input("Press S to start the game: ").strip().upper()
 
 if start == "S":
     while lives < max_lives:
@@ -35,14 +35,19 @@ if start == "S":
             print("🎉 You won! The word was:", main_word)
             break
 
-        ask = input("Guess a letter: ").lower()
+        ask = input("Guess a letter: ").strip().lower()
+
+        if len(ask) != 1 or not ask.isalpha():
+            print("Please enter a single letter.")
+            continue
 
         if ask in guessed:
             print("You already guessed that letter!")
             continue
 
+        guessed.append(ask)
+
         if ask in main_word:
-            guessed.append(ask)
             print("✅ Correct guess!")
         else:
             lives += 1
