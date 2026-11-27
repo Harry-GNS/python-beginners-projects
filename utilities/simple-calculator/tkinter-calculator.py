@@ -1,7 +1,13 @@
+import re
 import tkinter as tk
+
+# "e" is allowed because very large and very small results are shown as 1e+16 or 5e-05
+ALLOWED_CHARACTERS = set("0123456789+-*/.() e")
 
 def button_click(value):
     current = entry.get()
+    if current == "Error":
+        current = ""
     entry.delete(0, tk.END)
     entry.insert(tk.END, current + str(value))
 
@@ -10,16 +16,31 @@ def clear_entry():
 
 def backspace():
     current = entry.get()
+    if current == "Error":
+        current = ""
     entry.delete(0, tk.END)
     entry.insert(tk.END, current[:-1])
 
 def evaluate():
     try:
         expression = entry.get()
+        if not set(expression) <= ALLOWED_CHARACTERS:
+            raise ValueError("Only numbers and + - * / are allowed")
+        # "**" is a power: 9**9**9 is so large that the window would freeze
+        if "**" in expression or "//" in expression:
+            raise ValueError("Only numbers and + - * / are allowed")
+        # Python rejects numbers such as 07, which appear when a digit follows a result of 0
+        expression = re.sub(r"(?<![\d.])0+(?=\d)", "", expression)
         result = eval(expression)
+        if not isinstance(result, (int, float)):
+            raise ValueError("Not a number")
+        if isinstance(result, float):
+            # Hide rounding noise such as 0.1 + 0.2 = 0.30000000000000004;
+            # adding 0.0 turns -0.0 into 0.0
+            result = float(f"{result:.15g}") + 0.0
         entry.delete(0, tk.END)
         entry.insert(tk.END, str(result))
-    except Exception as e:
+    except Exception:
         entry.delete(0, tk.END)
         entry.insert(tk.END, "Error")
 
@@ -64,9 +85,15 @@ tk.Button(
     command=backspace, bg="#ff6b6b", fg="#282c35"
 ).grid(row=row_val, column=col_val, sticky="nsew")
 
-for i in range(1, 5):
+for i in range(1, 6):
     root.grid_rowconfigure(i, weight=1)
+
+for i in range(4):
     root.grid_columnconfigure(i, weight=1)
+
+# Pressing Enter works like the "=" button
+root.bind("<Return>", lambda event: evaluate())
+root.bind("<KP_Enter>", lambda event: evaluate())
 
 # Main loop
 root.mainloop()
