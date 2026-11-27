@@ -23,6 +23,10 @@ def generate_report(students):
 
     print("STUDENT RESULT REPORT\n")
 
+    if not students:
+        print("No students to report.")
+        return
+
     print("Passed Students:")
     for s in passed:
         print("-", s["name"])
@@ -39,4 +43,5 @@ def generate_report(students):
     pass_percentage = (len(passed) / len(students)) * 100
     print(f"\nPass Percentage: {pass_percentage:.2f}%")
 
-generate_report(students)
+if __name__ == "__main__":
+    generate_report(students)
