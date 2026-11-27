@@ -1,5 +1,5 @@
 Questions= ("Who is the prime minister of India?",
-            "How many elements are their in periodic table?",
+            "How many elements are there in the periodic table?",
             "Who is the richest person in the world?",
             "Who is known as the father of computer?",)
 
@@ -22,20 +22,21 @@ for question,option,correct in zip(Questions,options,answers):
     print(question)
     for opt in option:
         print(opt)
-    ans=input("Enter the correct option: ").upper()
+    ans=input("Enter the correct option: ").strip().upper()
+    while ans not in test:
+        print("This option is not available")
+        ans=input("Enter the correct option: ").strip().upper()
+
     if ans == correct:
         print("Correct answer✅")
         score=score+1
 
-    elif ans in test and ans!=correct:
+    else:
         print("Wrong answer❌")
-        print(f"The correct asnwer is:{correct}")    
-
-    elif ans not in test:
-        print("This option is not available")
+        print(f"The correct answer is:{correct}")
 
 
-print(f"Your score is {score}/4")
+print(f"Your score is {score}/{len(Questions)}")
 
 
 
