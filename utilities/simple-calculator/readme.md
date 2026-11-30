@@ -9,6 +9,7 @@ A beautifully designed, minimal, and fully functional **GUI Calculator** built u
 - Responsive GUI layout
 - Basic operations: `+`, `-`, `*`, `/`
 - Decimal point support
+- Type on the keyboard and press **Enter** to calculate
 - **Clear (`C`)** and **Backspace (`⌫`)** functionality
 - Exception handling with error display
 - Professional UI styling using colors and font choices
@@ -24,17 +25,13 @@ A beautifully designed, minimal, and fully functional **GUI Calculator** built u
 
 ### How to Run
 
-1. Clone the repository:
+1. Navigate to the project folder:
    ```bash
-   git clone https://github.com/vijayrajeshr/simple-tkinter-calculator.git
+   cd utilities/simple-calculator
    ```
-2. Navigate to the project folder:
+2. Run the calculator:
    ```bash
-   cd simple-tkinter-calculator
-   ```
-3. Run the calculator:
-   ```bash
-   python calculator.py
+   python tkinter-calculator.py
    ```
 ---
 
@@ -61,10 +58,10 @@ A beautifully designed, minimal, and fully functional **GUI Calculator** built u
 ## 📂 File Structure
 
 ```
-📁 simple-tkinter-calculator/
+📁 simple-calculator/
 │
-├── calculator.py      # Main application file
-└── README.md          # Project documentation
+├── tkinter-calculator.py   # Main application file
+└── readme.md               # Project documentation
 ```
 
 ## By **Vijay Rajesh R**  - [vijayrajeshr](https://github.com/vijayrajeshr)

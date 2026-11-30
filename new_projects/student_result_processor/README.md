@@ -10,4 +10,9 @@ A beginner-friendly Python project that processes student results.
 ## How to Run
 ```bash
 python main.py
+```
 
+## How to Run the Tests
+```bash
+python -m unittest discover -s tests
+```

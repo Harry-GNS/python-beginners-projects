@@ -4,6 +4,7 @@ from datetime import datetime
 import json
 import os
 import math
+import shutil
 
 # ---------------- COLORS ----------------
 BG = "#F5F2EB"
@@ -20,7 +21,51 @@ DATA_FILE = os.path.join(
     "expenses.json"
 )
 
-budget = 10000
+BACKUP_FILE = DATA_FILE + ".bak"
+
+BUDGET_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "budget.json"
+)
+
+DEFAULT_BUDGET = 10000
+
+
+def load_budget():
+    try:
+        with open(BUDGET_FILE, "r", encoding="utf-8") as file:
+            value = json.load(file).get("budget")
+
+    # ValueError covers invalid JSON and files that are not UTF-8 text
+    except (ValueError, OSError, AttributeError):
+        return DEFAULT_BUDGET
+
+    if (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value > 0
+    ):
+        return value
+
+    return DEFAULT_BUDGET
+
+
+def save_budget(value):
+    try:
+        with open(BUDGET_FILE, "w", encoding="utf-8") as file:
+            json.dump({"budget": value}, file, indent=4)
+        return True
+
+    except OSError as error:
+        messagebox.showerror(
+            "Save Error",
+            f"Could not save budget:\n{error}"
+        )
+        return False
+
+
+budget = load_budget()
 
 
 def load_expenses():
@@ -64,10 +109,20 @@ def load_expenses():
         return valid_expenses
 
     except (json.JSONDecodeError, OSError, ValueError):
+        # The next save replaces expenses.json, so keep a copy of the unreadable file
+        backup_note = ""
+        try:
+            shutil.copyfile(DATA_FILE, BACKUP_FILE)
+            backup_note = "A copy was saved as expenses.json.bak.\n"
+        except OSError:
+            pass
+
         messagebox.showerror(
             "File Error",
             "Could not read expenses.json.\n"
-            "Please check the file before continuing."
+            + backup_note
+            + "Please check the file before continuing.",
+            parent=root
         )
         return []
 
@@ -86,14 +141,15 @@ def save_expenses():
         return False
 
 
-expenses = load_expenses()
-
 # ---------------- MAIN WINDOW ----------------
 root = tk.Tk()
 root.title("My Monthly Expense Tracker")
 root.geometry("1050x700")
 root.minsize(850, 600)
 root.configure(bg=BG)
+
+# Loaded after the window exists so an error message has a window to belong to
+expenses = load_expenses()
 
 # ---------------- HEADER ----------------
 header = tk.Frame(root, bg=BROWN, height=100)
@@ -152,7 +208,7 @@ def make_card(parent, title, color):
 
 
 card1, total_value = make_card(
-    summary, "TOTAL SPENDING", BROWN
+    summary, "SPENT THIS MONTH", BROWN
 )
 card2, budget_value = make_card(
     summary, "MONTHLY BUDGET", GREEN
@@ -221,7 +277,6 @@ category_box.grid(
 
 # ---------------- EXPENSE TABLE ----------------
 table_frame = tk.Frame(root, bg=BG, padx=26, pady=10)
-table_frame.pack(fill="both", expand=True)
 
 tk.Label(
     table_frame,
@@ -286,9 +341,24 @@ table.pack(side="left", fill="both", expand=True)
 scrollbar.pack(side="right", fill="y")
 
 # ---------------- FUNCTIONS ----------------
+def is_this_month(date_text):
+    try:
+        date = datetime.strptime(date_text, "%d-%m-%Y")
+    except ValueError:
+        return False
+
+    today = datetime.now()
+    return (date.year, date.month) == (today.year, today.month)
+
+
 def update_summary():
-    total = sum(item["amount"] for item in expenses)
-    remaining = budget - total
+    # The budget is monthly, so expenses from earlier months do not count against it
+    total = sum(
+        item["amount"] for item in expenses
+        if is_this_month(item["date"])
+    )
+    # Rounded to paise so spending exactly the budget is not shown as "-0.00" in red
+    remaining = round(budget - total, 2) + 0.0
 
     total_value.config(text=f"₹{total:.2f}")
 
@@ -364,24 +434,16 @@ def delete_expense():
         )
         return
 
-    rows = [
-        (table.index(row), expenses[table.index(row)])
-        for row in selected
-    ]
+    indexes = sorted((table.index(row) for row in selected), reverse=True)
+    removed = [(index, expenses.pop(index)) for index in indexes]
+
+    if not save_expenses():
+        for index, expense in reversed(removed):
+            expenses.insert(index, expense)
+        return
 
     for row in selected:
         table.delete(row)
-
-    for index, _ in sorted(rows, reverse=True):
-        expenses.pop(index)
-
-    if not save_expenses():
-        expenses.extend([])
-        messagebox.showwarning(
-            "Warning",
-            "Please check expenses.json. The changes may not be saved.",
-            parent=root
-        )
 
     update_summary()
 
@@ -434,6 +496,9 @@ def change_budget():
         )
         return
 
+    if not save_budget(value):
+        return
+
     budget = value
     budget_value.config(text=f"₹{budget:.2f}")
 
@@ -443,7 +508,6 @@ def change_budget():
 
 # ---------------- BUTTONS ----------------
 actions = tk.Frame(root, bg=BG, padx=26, pady=12)
-actions.pack(fill="x")
 
 tk.Button(
     actions,
@@ -486,7 +550,6 @@ tk.Button(
 
 # ---------------- BUDGET SETTINGS ----------------
 budget_frame = tk.Frame(root, bg=BG, padx=26, pady=8)
-budget_frame.pack(fill="x")
 
 tk.Label(
     budget_frame,
@@ -514,14 +577,21 @@ tk.Button(
     cursor="hand2"
 ).pack(side="left")
 
-tk.Label(
+footer = tk.Label(
     root,
     text="Made with Python and Tkinter",
     bg=BG,
     fg=BROWN,
     font=("Arial", 9, "italic"),
     pady=8
-).pack()
+)
+
+# The rows under the table are packed from the bottom up and the table last,
+# so a window that is too short shrinks the table instead of hiding these rows
+footer.pack(side="bottom")
+budget_frame.pack(side="bottom", fill="x")
+actions.pack(side="bottom", fill="x")
+table_frame.pack(fill="both", expand=True)
 
 # ---------------- LOAD SAVED EXPENSES ----------------
 for expense in expenses:

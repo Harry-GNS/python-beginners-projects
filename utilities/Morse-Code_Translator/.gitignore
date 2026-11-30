@@ -1,0 +1,3 @@
+# Python's cache files, created when the tests run
+__pycache__/
+*.pyc
