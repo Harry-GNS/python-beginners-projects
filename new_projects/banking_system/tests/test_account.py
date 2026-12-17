@@ -1,8 +1,6 @@
-# This file contains unit tests for the Account class in the banking system project. 
-# Unittest is used to create test cases for the deposit and withdraw methods, 
-# is a good practice to ensure that the Account class behaves as expected under various conditions,
-# including handling insufficient funds and invalid deposit amounts.
-# python -m unittest discover -s tests
+
+# This file contains unit tests for the Account class in the banking system project.
+# Tests check deposits, withdrawals, insufficient funds, and invalid amounts.
 
 import unittest
 from accounts import Account, InsufficientFundsError
@@ -26,6 +24,10 @@ class TestAccount(unittest.TestCase):
     def test_negative_deposit(self):
         with self.assertRaises(ValueError):
             self.account.deposit(-10)
+
+    def test_negative_initial_balance(self):
+        with self.assertRaises(ValueError):
+            Account("123456", "Test User", -5000)
 
 
 if __name__ == "__main__":
